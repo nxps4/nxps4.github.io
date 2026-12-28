@@ -1,0 +1,21 @@
+CACHE MANIFEST
+# SM PS4 HOST - Clean Separated Boxes v6.6
+
+CACHE:
+../index.html
+../bg.jpg
+GoldHEN.svg
+style.css
+goldhen_2.4b19.bin
+index.html
+cachewobkot.html
+wobkot/kernel.js
+wobkot/main.js
+wobkot/misc.js
+wobkot/userland.js
+wobkot/worker.js
+wobkot/ps4/afterglow.js
+wobkot/ps4/impl.js
+
+NETWORK:
+*
