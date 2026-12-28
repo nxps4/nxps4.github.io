@@ -10,34 +10,28 @@
 html,body{margin:0;padding:0;width:100%;height:100%;background:#04060a;overflow:hidden;font-family:Tahoma,Arial,sans-serif;color:#fff}
 #stage{position:fixed;top:0;left:0;width:100%;height:100%;background:#04060a;display:flex;align-items:center;justify-content:center}
 #frame{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.7778vh;background:#04060a;overflow:hidden}
-#bg-fallback{
-  position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;
-  background:
-    radial-gradient(circle at 20% 20%, rgba(201,164,93,.18), transparent 45%),
-    radial-gradient(circle at 80% 80%, rgba(0,229,255,.12), transparent 45%),
-    linear-gradient(180deg,#04060a 0%,#080c16 55%,#04060a 100%);
-}
 #bg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;display:block;z-index:1;user-select:none;-webkit-user-drag:none}
 
+/* PLEASE WAIT بالفراغ الداكن بالوسط مال صورة ALI STORE */
 #wait{
   position:absolute;
   left:50%;
-  bottom:8.5%;
-  transform:translateX(-50%);
+  top:66%;
+  transform:translate(-50%,-50%);
   z-index:10;
-  padding:10px 28px;
+  padding:12px 32px;
   border-radius:999px;
-  border:1.5px solid #e6d2a8;
-  background:rgba(5,7,12,.88);
+  border:1.5px solid #d99a6c;
+  background:rgba(7,9,14,.86);
   color:#f0d69a;
-  font-size:20px;
+  font-size:22px;
   font-weight:bold;
   font-family:"Courier New",Consolas,monospace;
   letter-spacing:2px;
   direction:ltr;
   text-align:center;
   white-space:nowrap;
-  box-shadow:0 0 18px rgba(240,214,154,.28), inset 0 0 10px rgba(240,214,154,.12);
+  box-shadow:0 0 22px rgba(217,154,108,.35), inset 0 0 12px rgba(217,154,108,.15);
 }
 </style>
 </head>
@@ -45,8 +39,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#04060a;overflow:
 
 <div id="stage">
   <div id="frame">
-    <div id="bg-fallback"></div>
-    <img id="bg" src="bg.jpg" alt="ALI STORE — NXPS4" onerror="this.style.display='none'">
+    <img id="bg" src="bg.jpg" alt="ALI STORE — NXPS4">
     <div id="wait">PLEASE WAIT...</div>
   </div>
 </div>
