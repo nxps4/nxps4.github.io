@@ -1,4 +1,4 @@
-name: Copy GamerHack engines from old repo
+name: Fix Pages and clean oldrepo
 
 on:
   push:
@@ -10,24 +10,20 @@ permissions:
   contents: write
 
 jobs:
-  copy-files:
+  fix:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: false
 
-      - name: Clone old repo and copy engine folders
+      - name: Remove oldrepo and add .nojekyll
         run: |
-          git clone --depth 1 https://github.com/smps4/smps4.github.io.git oldrepo
-          for d in g2all 505 672 672goldhen 900goldhen 900v3 restore; do
-            if [ -d "oldrepo/$d" ]; then
-              rm -rf "$d"
-              cp -r "oldrepo/$d" "./$d"
-            fi
-          done
-          [ -f "oldrepo/style.css" ] && cp oldrepo/style.css ./style.css || true
-          [ -f "oldrepo/GoldHEN.svg" ] && cp oldrepo/GoldHEN.svg ./GoldHEN.svg || true
+          git rm -rf --cached oldrepo || true
+          rm -rf oldrepo
+          touch .nojekyll
           git config user.name "nxps4-bot"
           git config user.email "nxps4-bot@users.noreply.github.com"
-          git add .
-          git commit -m "Restore working GamerHack engines (7.00 - 14.02)" || echo "No changes"
+          git add -A
+          git commit -m "Clean oldrepo and add .nojekyll for Pages" || echo "No changes"
           git push
