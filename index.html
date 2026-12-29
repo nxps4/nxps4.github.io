@@ -12,26 +12,57 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#04060a;overflow:
 #frame{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.7778vh;background:#04060a;overflow:hidden}
 #bg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;display:block;z-index:1;user-select:none;-webkit-user-drag:none}
 
-/* PLEASE WAIT بالفراغ الداكن بالوسط مال صورة ALI STORE */
-#wait{
+/* صندوق الحالة داخل الفراغ الداكن بالوسط */
+#status-box{
   position:absolute;
   left:50%;
   top:66%;
   transform:translate(-50%,-50%);
   z-index:10;
-  padding:12px 32px;
-  border-radius:999px;
+  min-width:46%;
+  max-width:60%;
+  padding:14px 26px;
+  border-radius:16px;
   border:1.5px solid #d99a6c;
-  background:rgba(7,9,14,.86);
+  background:rgba(7,9,14,.88);
   color:#f0d69a;
+  text-align:center;
+  direction:ltr;
+  box-shadow:0 0 24px rgba(217,154,108,.35), inset 0 0 12px rgba(217,154,108,.15);
+}
+#st-main{
   font-size:22px;
   font-weight:bold;
   font-family:"Courier New",Consolas,monospace;
-  letter-spacing:2px;
-  direction:ltr;
-  text-align:center;
-  white-space:nowrap;
-  box-shadow:0 0 22px rgba(217,154,108,.35), inset 0 0 12px rgba(217,154,108,.15);
+  letter-spacing:1.5px;
+  color:#f0d69a;
+}
+#st-sub{
+  margin-top:8px;
+  font-size:14px;
+  color:#d8d8e2;
+  font-family:Tahoma,Arial,sans-serif;
+  direction:rtl;
+  line-height:1.6;
+  display:none;
+}
+#st-sub.show{display:block}
+#bar{
+  width:100%;
+  height:7px;
+  margin-top:10px;
+  background:#10141d;
+  border:1px solid #4a3920;
+  border-radius:999px;
+  overflow:hidden;
+  display:none;
+}
+#bar.show{display:block}
+#bar-fill{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#8e6c35,#d99a6c,#f0d69a);
+  transition:width .2s linear;
 }
 </style>
 </head>
@@ -40,60 +71,137 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#04060a;overflow:
 <div id="stage">
   <div id="frame">
     <img id="bg" src="bg.jpg" alt="ALI STORE — NXPS4">
-    <div id="wait">PLEASE WAIT...</div>
+    <div id="status-box">
+      <div id="st-main">CHECKING CACHE...</div>
+      <div id="bar"><div id="bar-fill"></div></div>
+      <div id="st-sub"></div>
+    </div>
   </div>
 </div>
 
 <script>
 (function(){
   var bg = document.getElementById('bg');
-  var waitEl = document.getElementById('wait');
+  var stMain = document.getElementById('st-main');
+  var stSub = document.getElementById('st-sub');
+  var bar = document.getElementById('bar');
+  var barFill = document.getElementById('bar-fill');
   var appCache = window.applicationCache;
-  var went = false;
+  var launched = false;
 
-  function setWait(t){ if(waitEl) waitEl.textContent = t; }
-  function clearBg(){
-    try{ if(bg){ bg.removeAttribute('src'); bg.style.display='none'; } }catch(e){}
+  function setMain(t){ stMain.textContent = t; }
+  function setSub(t){
+    if(t){ stSub.textContent = t; stSub.className = 'show'; }
+    else { stSub.className = ''; }
   }
-  function go(){
-    if(went) return; went = true;
-    clearBg();
-    setWait('PLEASE WAIT...');
-    setTimeout(function(){ window.location.replace('g2all/index.html'); }, 120);
-  }
-  function doneReload(){
-    clearBg();
-    setWait('DONE ✓ — CLOSE BROWSER & REOPEN');
+  function setBar(pct){
+    bar.className = 'show';
+    barFill.style.width = pct + '%';
   }
 
-  if(!appCache){ setTimeout(go, 600); return; }
+  function clearImageFromRam(){
+    try{
+      if(bg){
+        bg.removeAttribute('src');
+        if(bg.parentNode) bg.parentNode.removeChild(bg);
+      }
+    }catch(e){}
+  }
 
+  function launchOffline(){
+    if(launched) return;
+    launched = true;
+    // نمسح الصورة من الرام قبل ما نشغل الهاك (حتى ما تطلع مساحة الذاكرة غير كافية)
+    clearImageFromRam();
+    setBar(100);
+    setMain('STARTING GOLDHEN...');
+    setSub('جارٍ تشغيل الهاك تلقائياً... لا تغلق المتصفح');
+    setTimeout(function(){
+      window.location.replace('g2all/index.html');
+    }, 350);
+  }
+
+  function cacheReadyInstruction(){
+    setBar(100);
+    setMain('CACHE READY ✓ 100%');
+    setSub('أطفئ الإنترنت عن PS4، أغلق المتصفح بالكامل، ثم أعد فتحه وادخل نفس الرابط — راح يشتغل التهكير تلقائياً بدون أي زر.');
+  }
+
+  // ===== 1) إذا الإنترنت مطفأ =====
+  if(!navigator.onLine){
+    if(appCache && (appCache.status === appCache.IDLE || appCache.status === appCache.UPDATEREADY || appCache.status === appCache.OBSOLETE)){
+      launchOffline();
+      return;
+    }
+    if(!appCache){
+      // متصفحات حديثة ما بيها AppCache (مثل كمبيوتر) - نتأكد إذا الملفات موجودة
+      launchOffline();
+      return;
+    }
+    setMain('NO CACHE FOUND');
+    setSub('أول مرة لازم تشبك الإنترنت حتى ينحفظ الكاش، بعدها أطفئه وأعد فتح المتصفح.');
+    return;
+  }
+
+  // ===== 2) إذا ماكو AppCache (متصفح حاسبة حديث) =====
+  if(!appCache){
+    setMain('PS4 ONLY');
+    setSub('هذا المضيف يعمل على متصفح PS4 فقط. افتح الرابط من جهاز PS4.');
+    return;
+  }
+
+  // ===== 3) أحداث الكاش الحقيقية (عداد حقيقي) =====
+  setMain('CHECKING CACHE...');
+  setSub('');
+
+  appCache.addEventListener('checking', function(){
+    setMain('CHECKING CACHE...');
+  }, false);
+
+  appCache.addEventListener('downloading', function(){
+    setMain('CACHING FILES... 0%');
+    setSub('لا تغلق المتصفح ولا تطفئ الإنترنت حتى يكتمل الكاش');
+    setBar(5);
+  }, false);
+
+  appCache.addEventListener('progress', function(e){
+    var p = 5;
+    if(e && e.total > 0) p = Math.max(5, Math.round((e.loaded / e.total) * 100));
+    setMain('CACHING FILES... ' + p + '%');
+    setBar(p);
+  }, false);
+
+  appCache.addEventListener('cached', function(){
+    cacheReadyInstruction();
+  }, false);
+
+  appCache.addEventListener('updateready', function(){
+    try{ appCache.swapCache(); }catch(e){}
+    cacheReadyInstruction();
+  }, false);
+
+  appCache.addEventListener('noupdate', function(){
+    cacheReadyInstruction();
+  }, false);
+
+  appCache.addEventListener('error', function(){
+    if(!navigator.onLine){
+      launchOffline();
+    } else {
+      setMain('CACHE ERROR — RETRYING...');
+      setSub('تأكد من الإنترنت ثم أعد فتح الصفحة.');
+    }
+  }, false);
+
+  // إذا الكاش جاهز أصلاً وموجود بالجهاز (مثلاً رجع فتح الصفحة والنت لسه شغال)
   var st = appCache.status;
   if(st === appCache.IDLE || st === appCache.UPDATEREADY || st === appCache.OBSOLETE){
-    setWait('PLEASE WAIT...');
-    setTimeout(go, 700);
-    return;
+    setBar(100);
+    setMain('CACHE READY ✓ 100%');
+    setSub('أطفئ الإنترنت الآن، أغلق المتصفح بالكامل، ثم أعد فتحه وادخل نفس الرابط — راح يشتغل التهكير تلقائياً بدون أي زر.');
+  } else {
+    try{ appCache.update(); }catch(e){}
   }
-
-  if(!navigator.onLine && st === appCache.UNCACHED){
-    setWait('OFFLINE — NO CACHE FOUND');
-    return;
-  }
-
-  appCache.addEventListener('checking', function(){ setWait('PLEASE WAIT...'); }, false);
-  appCache.addEventListener('downloading', function(){ setWait('PLEASE WAIT... CACHING'); }, false);
-  appCache.addEventListener('progress', function(e){
-    var p = 0;
-    if(e && e.total) p = Math.round((e.loaded/e.total)*100);
-    setWait('PLEASE WAIT... ' + p + '%');
-  }, false);
-  appCache.addEventListener('cached', function(){ doneReload(); }, false);
-  appCache.addEventListener('updateready', function(){ try{appCache.swapCache();}catch(e){} doneReload(); }, false);
-  appCache.addEventListener('noupdate', function(){ setTimeout(go, 300); }, false);
-  appCache.addEventListener('error', function(){
-    if(!navigator.onLine){ setTimeout(go, 400); }
-    else { setWait('PLEASE WAIT... RETRY'); setTimeout(go, 1200); }
-  }, false);
 })();
 </script>
 </body>
